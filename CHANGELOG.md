@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   image whose `version` label names a different release of this repo; this
   image sets no `version` label of its own, so the check is inert here.
 
+### Fixed
+
+- `.sdlc/bin/sdlc` is sdlc's current bootstrap again: cosign comes from Red Hat's hardened image on registry.access.redhat.com, never ghcr.io (a2130).
+
 ## [0.8.3] - 2026-11-11
 
 ### Changed
