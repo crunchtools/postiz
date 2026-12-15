@@ -69,10 +69,12 @@ subscription-manager register \
     --activationkey="$(cat /run/secrets/RHSM_ACTIVATION_KEY)" \
     --org="$(cat /run/secrets/RHSM_ORG_ID)"
 trap 'subscription-manager unregister || true; subscription-manager clean || true' EXIT
+# nginx floor: el10_3.3 fixes CVE-2026-113425 (critical, in nginx-filesystem).
+# A floor fails the build if the repos lack the fix instead of shipping the hole.
 dnf install -y \
     postgresql-server postgresql postgresql-contrib \
     valkey \
-    nginx \
+    'nginx >= 2:1.26.3-16.el10_3.3' 'nginx-filesystem >= 2:1.26.3-16.el10_3.3' \
     nodejs npm \
     hostname curl
 dnf clean all
