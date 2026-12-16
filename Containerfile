@@ -10,7 +10,8 @@
 # ==========================================================================
 
 ARG TEMPORAL_VERSION=1.29.3
-ARG TEMPORAL_CLI_VERSION=1.10.2
+# temporal CLI v1.10.2
+ARG TEMPORAL_CLI_COMMIT=1740694e64d7c667e880a0c48c78178c3acce386
 
 # The Go 1.25 builder's stdlib (go1.25.14) carries GO-2026-6612 (Critical) in
 # every binary below; 1.26.9 fixes it. GOTOOLCHAIN=local keeps the build on
@@ -35,13 +36,16 @@ RUN CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-server ./
 
 # --- Stage 2: Build the temporal CLI from source ---
 # Replaces the deprecated tctl, whose go.mod could not take the grpc/x/net
-# fixes. cli 1.10.2 already requires grpc 1.83.2, x/net 0.62.0 and pgx/v5
-# 5.13.0, so no go get here. 1.10.4 wants go 1.27.3, past this builder.
+# fixes. Pinned to the v1.10.2 commit, whose go.mod already requires grpc
+# 1.83.2, x/net 0.62.0 and pgx/v5 5.13.0, so no go get here. 1.10.4 wants
+# go 1.27.3, past this builder.
 FROM quay.io/hummingbird/go:1.26.12-builder@sha256:56c102b7cd02ec874523d27f81abc4caa6a7f75ab1a7affe26457e35dd588609 AS temporal-cli-build
-ARG TEMPORAL_CLI_VERSION=1.10.2
+ARG TEMPORAL_CLI_COMMIT
 ENV GOTOOLCHAIN=local
-RUN git clone --depth 1 --branch v${TEMPORAL_CLI_VERSION} \
-        https://github.com/temporalio/cli.git /src/cli
+RUN git init -q /src/cli && cd /src/cli && \
+    git remote add origin https://github.com/temporalio/cli.git && \
+    git fetch -q --depth 1 origin ${TEMPORAL_CLI_COMMIT} && \
+    git checkout -q FETCH_HEAD
 WORKDIR /src/cli
 RUN CGO_ENABLED=0 go build -o /out/temporal ./cmd/temporal
 
