@@ -10,7 +10,7 @@
 # ==========================================================================
 
 ARG TEMPORAL_VERSION=1.29.3
-ARG TCTL_VERSION=1.18.4
+ARG TEMPORAL_CLI_VERSION=1.10.2
 
 # The Go 1.25 builder's stdlib (go1.25.14) carries GO-2026-6612 (Critical) in
 # every binary below; 1.26.9 fixes it. GOTOOLCHAIN=local keeps the build on
@@ -33,18 +33,17 @@ RUN go get google.golang.org/grpc@v1.79.3 \
 RUN CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-server ./cmd/server && \
     CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-sql-tool ./cmd/tools/sql
 
-# --- Stage 2: Build tctl from source ---
-FROM quay.io/hummingbird/go:1.26.12-builder@sha256:56c102b7cd02ec874523d27f81abc4caa6a7f75ab1a7affe26457e35dd588609 AS tctl-build
-ARG TCTL_VERSION=1.18.4
+# --- Stage 2: Build the temporal CLI from source ---
+# Replaces the deprecated tctl, whose go.mod could not take the grpc/x/net
+# fixes. cli 1.10.2 already requires grpc 1.83.2, x/net 0.62.0 and pgx/v5
+# 5.13.0, so no go get here. 1.10.4 wants go 1.27.3, past this builder.
+FROM quay.io/hummingbird/go:1.26.12-builder@sha256:56c102b7cd02ec874523d27f81abc4caa6a7f75ab1a7affe26457e35dd588609 AS temporal-cli-build
+ARG TEMPORAL_CLI_VERSION=1.10.2
 ENV GOTOOLCHAIN=local
-RUN git clone --depth 1 --branch v${TCTL_VERSION} \
-        https://github.com/temporalio/tctl.git /src/tctl
-WORKDIR /src/tctl
-# tctl 1.18.4 pins grpc 1.56.3 and x/net 0.35.0, both Critical (as above).
-RUN go get google.golang.org/grpc@v1.79.3 \
-        golang.org/x/net@v0.60.0 && \
-    go mod tidy
-RUN CGO_ENABLED=0 go build -o /out/tctl ./cmd/tctl
+RUN git clone --depth 1 --branch v${TEMPORAL_CLI_VERSION} \
+        https://github.com/temporalio/cli.git /src/cli
+WORKDIR /src/cli
+RUN CGO_ENABLED=0 go build -o /out/temporal ./cmd/temporal
 
 # --- Stage 3: Build Postiz from source (UBI 10 for glibc match with final stage) ---
 FROM registry.access.redhat.com/ubi10/ubi AS postiz-build
@@ -112,7 +111,7 @@ RUN npm install -g pm2 pnpm && \
 # ---- Temporal binaries (compiled from source) ----
 COPY --from=temporal-build /out/temporal-server /usr/local/bin/
 COPY --from=temporal-build /out/temporal-sql-tool /usr/local/bin/
-COPY --from=tctl-build /out/tctl /usr/local/bin/
+COPY --from=temporal-cli-build /out/temporal /usr/local/bin/
 
 # Schema files (SQL migrations from source tree)
 COPY --from=temporal-build /src/temporal/schema/postgresql /etc/temporal/schema/postgresql

@@ -51,15 +51,15 @@ done < <($ENGINE run --rm --entrypoint /bin/bash "$IMAGE" -c '
 
     # Required files
     for f in /etc/nginx/nginx.conf /etc/temporal/config.yaml \
-             /usr/local/bin/temporal-server /usr/local/bin/postiz-start.sh \
-             /app/ecosystem.config.js /etc/nginx/selfsigned.crt \
+             /usr/local/bin/temporal-server /usr/local/bin/temporal \
+             /usr/local/bin/postiz-start.sh /app/ecosystem.config.js /etc/nginx/selfsigned.crt \
              /etc/nginx/selfsigned.key /usr/local/bin/postiz-backup.sh; do
         [ -f "$f" ] && ok "$f exists" || nok "$f exists"
     done
 
     # Executables
-    for f in /usr/local/bin/temporal-server /usr/local/bin/postiz-start.sh \
-             /usr/local/bin/postiz-pg-init.sh /usr/local/bin/postiz-db-setup.sh \
+    for f in /usr/local/bin/temporal-server /usr/local/bin/temporal \
+             /usr/local/bin/postiz-start.sh /usr/local/bin/postiz-pg-init.sh /usr/local/bin/postiz-db-setup.sh \
              /usr/local/bin/postiz-backup.sh; do
         [ -x "$f" ] && ok "$f is executable" || nok "$f is executable"
     done
