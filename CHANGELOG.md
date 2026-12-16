@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-16
+
+### Security
+
+- Rebuilt the bundled Temporal server, its SQL tool and tctl with Go 1.26.12 and fixed releases of grpc, pgx and golang.org/x/net, clearing the Critical vulnerabilities that failed the 0.8.5 image scan.
+
 ## [0.8.5] - 2026-12-16
 
 ### Security
