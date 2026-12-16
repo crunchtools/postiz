@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-16
+
+### Security
+
+- The Postiz build moves Sentry (@sentry/nextjs, nestjs, react, profiling-node) from 10.56.0 to 10.75.2 for GHSA-mchm-gjx6-7h55 (Critical), which failed the 0.8.4 image scan, and overrides cross-spawn to 7.1.x for GHSA-ghv9-86vm-4v8m (Critical). The change ships as a patch applied to the pinned fork checkout, lockfile included, until the fork carries it.
+
 ## [0.8.4] - 2026-12-16
 
 ### Changed
