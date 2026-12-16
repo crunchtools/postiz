@@ -5,3 +5,19 @@ file = "Containerfile"
 evidence = "RUN go get google.golang.org/grpc@v1.79.3 \\\n        github.com/jackc/pgx/v5@v5.9.0 \\\n        golang.org/x/net@v0.60.0 && \\\n    go mod tidy"
 status = "not-a-bug"
 reason = "The graph is fixed, not floating: the upstream tag's go.mod and go.sum are immutable, every bumped module is a literal version, and Go's minimal version selection resolves exactly one graph from those inputs, with each module checked against sum.golang.org. This is the Go counterpart of patches/postiz-app-sentry-10.75.2.patch; a committed go.mod/go.sum patch would carry the same versions."
+
+[[findings]]
+agent = "security"
+category = "security"
+file = ".grype.yaml"
+evidence = "ignore:\n  - vulnerability: GHSA-m665-v7pm-7grj\n    package:\n      name: zip\n      version: 4.6.1\n      type: rust-crate\n      location: \"/app/node_modules/@temporalio/core-bridge/**\""
+status = "not-a-bug"
+reason = "Documented, time-boxed risk acceptance decided by the operator (Josui Prime) for 0.8.9: the crate has been in the running image since at least the Nov 24 build, so this change brings nothing in; it only stops one finding from blocking a release that removes about 20 other Criticals. No compensating fix exists below Temporal SDK 1.25.0 (1.17-1.24 still carry zip 8.5.1), and that upgrade is queued as its own item. The rule is pinned to this ID, zip 4.6.1, type rust-crate and core-bridge's path, so any other zip or new Critical still fails."
+
+[[findings]]
+agent = "constitution"
+category = "constitution"
+file = ".grype.yaml"
+evidence = "ignore:\n  - vulnerability: GHSA-m665-v7pm-7grj\n    package:\n      name: zip\n      version: 4.6.1\n      type: rust-crate\n      location: \"/app/node_modules/@temporalio/core-bridge/**\""
+status = "not-a-bug"
+reason = "S3 fails the change that brings a vulnerable dependency in; this change brings none in. zip 4.6.1 has shipped in @temporalio/core-bridge since at least the Nov 24 image, and only the scan's detection is new. Clearing it needs the Temporal SDK 1.15 -> 1.25 upgrade, which is queued as its own item; until then the operator accepted it for 0.8.9 with an entry pinned to this ID, crate version and path, commented to be removed when the upgrade lands."
