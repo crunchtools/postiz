@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-16
+
+### Changed
+
+- Re-cut of 0.8.7, whose image scan failed; built under sdlc 0.34.1 so a failing scan names each Critical.
+
 ## [0.8.7] - 2026-12-16
 
 ### Changed
