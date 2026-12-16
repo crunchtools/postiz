@@ -34,7 +34,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "TAP version 13"
-echo "1..50"
+echo "1..53"
 echo "# Image: $IMAGE"
 echo "# Engine: $ENGINE"
 
@@ -51,15 +51,15 @@ done < <($ENGINE run --rm --entrypoint /bin/bash "$IMAGE" -c '
 
     # Required files
     for f in /etc/nginx/nginx.conf /etc/temporal/config.yaml \
-             /usr/local/bin/temporal-server /usr/local/bin/postiz-start.sh \
-             /app/ecosystem.config.js /etc/nginx/selfsigned.crt \
+             /usr/local/bin/temporal-server /usr/local/bin/temporal \
+             /usr/local/bin/postiz-start.sh /app/ecosystem.config.js /etc/nginx/selfsigned.crt \
              /etc/nginx/selfsigned.key /usr/local/bin/postiz-backup.sh; do
         [ -f "$f" ] && ok "$f exists" || nok "$f exists"
     done
 
     # Executables
-    for f in /usr/local/bin/temporal-server /usr/local/bin/postiz-start.sh \
-             /usr/local/bin/postiz-pg-init.sh /usr/local/bin/postiz-db-setup.sh \
+    for f in /usr/local/bin/temporal-server /usr/local/bin/temporal \
+             /usr/local/bin/postiz-start.sh /usr/local/bin/postiz-pg-init.sh /usr/local/bin/postiz-db-setup.sh \
              /usr/local/bin/postiz-backup.sh; do
         [ -x "$f" ] && ok "$f is executable" || nok "$f is executable"
     done
@@ -128,7 +128,7 @@ else
     tap "FAIL" "postiz-start.sh downloads nothing at boot"
 fi
 
-# Phase 1 total: 8 files + 5 exec + 8 systemd + 1 SSL + 4 MCP + 3 heap + 1 env + 2 offline = 32 tests
+# Phase 1 total: 9 files + 6 exec + 8 systemd + 1 SSL + 4 MCP + 3 heap + 1 env + 2 offline = 34 tests
 
 # ==================================================================
 # Phase 2: Runtime service checks (systemd container)
@@ -201,6 +201,9 @@ run_check "PostgreSQL is ready" pg_isready
 run_check "Valkey responds to PING" valkey-cli PING
 run_check "Temporal port 7233 listening" \
     bash -c "timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/7233'"
+# postiz-start.sh creates it with the temporal CLI; give postiz-app time to start
+run_check "default Temporal namespace exists" \
+    bash -c "for i in \$(seq 1 30); do temporal operator namespace describe --address 127.0.0.1:7233 --namespace default && exit 0; sleep 2; done; exit 1"
 run_check "nginx port 5000 listening" \
     bash -c "timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/5000'"
 run_check "nginx port 443 listening" \
@@ -249,8 +252,8 @@ run_check "temporal_visibility survives a full restore" \
 run_check "restored postiz database accepts connections" \
     bash -c "psql -U postgres -d postiz -tAc 'SELECT 1' | grep -q 1"
 
-# Phase 2 total: 10 + 8 = 18 tests
-# Grand total: 48 tests
+# Phase 2 total: 11 + 8 = 19 tests
+# Grand total: 51 tests
 
 # ==================================================================
 # Summary

@@ -21,7 +21,8 @@ done
 cd /app
 
 # Create Temporal default namespace (idempotent)
-tctl --address 127.0.0.1:7233 namespace register --desc 'Default namespace' --rd 1 default 2>/dev/null || true
+temporal operator namespace create --address 127.0.0.1:7233 --namespace default \
+    --description 'Default namespace' --retention 1d 2>/dev/null || true
 
 # Run Prisma database migrations with the CLI and engines baked into the image,
 # so a start never depends on npm. The client was generated at build time.
