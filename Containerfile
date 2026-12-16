@@ -12,21 +12,38 @@
 ARG TEMPORAL_VERSION=1.29.3
 ARG TCTL_VERSION=1.18.4
 
+# The Go 1.25 builder's stdlib (go1.25.14) carries GO-2026-6612 (Critical) in
+# every binary below; 1.26.9 fixes it. GOTOOLCHAIN=local keeps the build on
+# this toolchain, so a go.mod that wants a newer one fails instead of
+# downloading a stdlib the scan never sees.
 # --- Stage 1: Build Temporal server + sql-tool from source ---
-FROM quay.io/hummingbird/go:1.25-builder AS temporal-build
+FROM quay.io/hummingbird/go:1.26.12-builder AS temporal-build
 ARG TEMPORAL_VERSION=1.29.3
+ENV GOTOOLCHAIN=local
 RUN git clone --depth 1 --branch v${TEMPORAL_VERSION} \
         https://github.com/temporalio/temporal.git /src/temporal
 WORKDIR /src/temporal
+# Temporal 1.29.3 pins grpc 1.72.2 (GHSA-p77j-4mvh-x3m3), pgx/v5 5.7.2
+# (GHSA-xgrm-4fwx-7qm8) and x/net 0.39.0 (GO-2026-6612), all Critical. Move
+# them to the fixed releases; drop this once a Temporal tag carries them.
+RUN go get google.golang.org/grpc@v1.79.3 \
+        github.com/jackc/pgx/v5@v5.9.0 \
+        golang.org/x/net@v0.60.0 && \
+    go mod tidy
 RUN CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-server ./cmd/server && \
     CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-sql-tool ./cmd/tools/sql
 
 # --- Stage 2: Build tctl from source ---
-FROM quay.io/hummingbird/go:1.25-builder AS tctl-build
+FROM quay.io/hummingbird/go:1.26.12-builder AS tctl-build
 ARG TCTL_VERSION=1.18.4
+ENV GOTOOLCHAIN=local
 RUN git clone --depth 1 --branch v${TCTL_VERSION} \
         https://github.com/temporalio/tctl.git /src/tctl
 WORKDIR /src/tctl
+# tctl 1.18.4 pins grpc 1.56.3 and x/net 0.35.0, both Critical (as above).
+RUN go get google.golang.org/grpc@v1.79.3 \
+        golang.org/x/net@v0.60.0 && \
+    go mod tidy
 RUN CGO_ENABLED=0 go build -o /out/tctl ./cmd/tctl
 
 # --- Stage 3: Build Postiz from source (UBI 10 for glibc match with final stage) ---
