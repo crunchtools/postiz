@@ -40,6 +40,13 @@ RUN git init -q /src/postiz && cd /src/postiz && \
     git fetch -q --depth 1 origin ${POSTIZ_COMMIT} && \
     git checkout -q FETCH_HEAD
 WORKDIR /src/postiz
+# The pinned fork ships @sentry/* 10.56.0 (GHSA-mchm-gjx6-7h55, Critical) and
+# cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, Critical). Move Sentry to 10.75.2 and
+# override cross-spawn to ^7.1.2, lockfile included. git apply refuses a patch
+# that no longer fits, so a POSTIZ_COMMIT bump fails loudly: drop this patch
+# once the fork carries the fix.
+COPY patches/postiz-app-sentry-10.75.2.patch /tmp/
+RUN git apply /tmp/postiz-app-sentry-10.75.2.patch
 RUN npm install -g pnpm@10.6.1 && \
     echo 'onlyBuiltDependencies=*' >> .npmrc && \
     pnpm install && \
