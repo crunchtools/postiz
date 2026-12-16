@@ -74,6 +74,13 @@ RUN npm install -g pnpm@10.6.1 && \
 # Fetch the schema engine for the pinned Prisma CLI into node_modules, so
 # postiz-start.sh can run db push at boot without reaching binaries.prisma.sh.
 RUN CHECKPOINT_DISABLE=1 ./node_modules/.bin/prisma version
+# @temporalio/core-bridge ships its native module for five platforms; Node
+# only loads this build's own. Drop the others so the image carries one copy
+# of the Rust core (see .grype.yaml for the zip crate inside it).
+RUN keep="$(uname -m)-unknown-linux-gnu" && \
+    test -f "node_modules/@temporalio/core-bridge/releases/$keep/index.node" && \
+    find node_modules/@temporalio/core-bridge/releases -mindepth 1 -maxdepth 1 \
+        -type d ! -name "$keep" -exec rm -rf {} +
 
 # --- Stage 4: Final UBI 10 image with all services ---
 # Inherits troubleshooting tools, cron, systemd hardening from ubi10-core
