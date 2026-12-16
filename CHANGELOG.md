@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-16
+
+### Changed
+
+- Replaced the retired tctl admin tool in the image with the maintained Temporal CLI (1.10.2), built from source on Go 1.26.12 with grpc 1.83.2 and golang.org/x/net 0.62.0 already in its own module list. The start script now creates the default namespace with it, so the image builds again after 0.8.6 failed compiling tctl.
+
 ## [0.8.6] - 2026-12-16
 
 ### Security
