@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-16
+
+### Security
+
+- The image scan temporarily accepts one critical zip-library flaw (GHSA-m665-v7pm-7grj) inside the Temporal SDK's native engine, which Postiz's workers need and which only a Temporal SDK upgrade can fix. The exception comes out when that upgrade lands. The image also drops the engine's unused builds for other platforms.
+
 ## [0.8.8] - 2026-12-16
 
 ### Changed
