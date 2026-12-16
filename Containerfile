@@ -61,6 +61,9 @@ LABEL maintainer="Scott McCarty <smccarty@redhat.com>" \
 COPY rootfs/ /
 
 # ---- System packages ----
+# nginx 2:1.26.3-16.el10_3.1 carries CVE-2026-113425 (Critical, in
+# nginx-filesystem), which fails the image scan. Pin the fixed build exactly (S1),
+# literally rather than via ARG so a build argument can't override it.
 # postgresql-server requires RHSM — register, install, unregister in single layer
 RUN --mount=type=secret,id=RHSM_ACTIVATION_KEY \
     --mount=type=secret,id=RHSM_ORG_ID <<'EOF'
@@ -72,7 +75,7 @@ trap 'subscription-manager unregister || true; subscription-manager clean || tru
 dnf install -y \
     postgresql-server postgresql postgresql-contrib \
     valkey \
-    nginx \
+    nginx-2:1.26.3-16.el10_3.3 nginx-core-2:1.26.3-16.el10_3.3 nginx-filesystem-2:1.26.3-16.el10_3.3 \
     nodejs npm \
     hostname curl
 dnf clean all
