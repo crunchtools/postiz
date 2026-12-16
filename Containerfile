@@ -17,7 +17,7 @@ ARG TCTL_VERSION=1.18.4
 # this toolchain, so a go.mod that wants a newer one fails instead of
 # downloading a stdlib the scan never sees.
 # --- Stage 1: Build Temporal server + sql-tool from source ---
-FROM quay.io/hummingbird/go:1.26.12-builder AS temporal-build
+FROM quay.io/hummingbird/go:1.26.12-builder@sha256:56c102b7cd02ec874523d27f81abc4caa6a7f75ab1a7affe26457e35dd588609 AS temporal-build
 ARG TEMPORAL_VERSION=1.29.3
 ENV GOTOOLCHAIN=local
 RUN git clone --depth 1 --branch v${TEMPORAL_VERSION} \
@@ -34,7 +34,7 @@ RUN CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-server ./
     CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-sql-tool ./cmd/tools/sql
 
 # --- Stage 2: Build tctl from source ---
-FROM quay.io/hummingbird/go:1.26.12-builder AS tctl-build
+FROM quay.io/hummingbird/go:1.26.12-builder@sha256:56c102b7cd02ec874523d27f81abc4caa6a7f75ab1a7affe26457e35dd588609 AS tctl-build
 ARG TCTL_VERSION=1.18.4
 ENV GOTOOLCHAIN=local
 RUN git clone --depth 1 --branch v${TCTL_VERSION} \
