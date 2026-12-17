@@ -54,7 +54,7 @@ FROM registry.access.redhat.com/ubi10/ubi AS postiz-build
 RUN dnf install -y nodejs npm git gcc g++ make python3 && dnf clean all
 # Pinned to a commit on crunchtools/postiz-app crunchtools-v2.25.3. Bump it to
 # ship a fork change: a branch clone never busts the gha layer cache.
-ARG POSTIZ_COMMIT=cda11b539a0ca32d1ee197759881e910aa39036b
+ARG POSTIZ_COMMIT=6869aab5149332a8bb898c514fc0e25458a33174
 RUN git init -q /src/postiz && cd /src/postiz && \
     git remote add origin https://github.com/crunchtools/postiz-app.git && \
     git fetch -q --depth 1 origin ${POSTIZ_COMMIT} && \
