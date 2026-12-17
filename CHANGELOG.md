@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.10] - 2026-12-17
+
+### Changed
+
+- Re-cut of 0.8.9, whose image passed its scan but whose boot job hit an sdlc free-disk bug (fixed in sdlc 0.34.2); no code changes.
+
 ## [0.8.9] - 2026-12-16
 
 ### Security
