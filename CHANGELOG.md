@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.11] - 2026-12-17
+
+### Security
+
+- The image scan no longer makes an exception for the critical zip-library flaw (GHSA-m665-v7pm-7grj) inside the Temporal SDK's native engine: Postiz now builds against Temporal SDK 1.27, whose engine no longer carries it. The Sentry and cross-spawn security fixes that were patched in at build time now live in the Postiz source itself, and the build pulls that source from the crunchtools organization.
+
 ## [0.8.10] - 2026-12-17
 
 ### Changed
