@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-17
+
+### Security
+
+- Postiz is built from a fork revision with vite 8.3.8, clearing GHSA-p4f5-76q4-ffq7 (Critical) in vite 8.3.5, which failed the 0.8.11 image scan. 0.8.11 was never published.
+
 ## [0.8.11] - 2026-12-17
 
 ### Security
