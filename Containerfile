@@ -52,21 +52,14 @@ RUN CGO_ENABLED=0 go build -o /out/temporal ./cmd/temporal
 # --- Stage 3: Build Postiz from source (UBI 10 for glibc match with final stage) ---
 FROM registry.access.redhat.com/ubi10/ubi AS postiz-build
 RUN dnf install -y nodejs npm git gcc g++ make python3 && dnf clean all
-# Pinned to a commit on fatherlinux/postiz-app crunchtools-v2.25.3. Bump it to
+# Pinned to a commit on crunchtools/postiz-app crunchtools-v2.25.3. Bump it to
 # ship a fork change: a branch clone never busts the gha layer cache.
-ARG POSTIZ_COMMIT=3d603dc137ab17bd8b43d85cd5fcea8d6085d5f2
+ARG POSTIZ_COMMIT=cda11b539a0ca32d1ee197759881e910aa39036b
 RUN git init -q /src/postiz && cd /src/postiz && \
-    git remote add origin https://github.com/fatherlinux/postiz-app.git && \
+    git remote add origin https://github.com/crunchtools/postiz-app.git && \
     git fetch -q --depth 1 origin ${POSTIZ_COMMIT} && \
     git checkout -q FETCH_HEAD
 WORKDIR /src/postiz
-# The pinned fork ships @sentry/* 10.56.0 (GHSA-mchm-gjx6-7h55, Critical) and
-# cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, Critical). Move Sentry to 10.75.2 and
-# override cross-spawn to ^7.1.2, lockfile included. git apply refuses a patch
-# that no longer fits, so a POSTIZ_COMMIT bump fails loudly: drop this patch
-# once the fork carries the fix.
-COPY patches/postiz-app-sentry-10.75.2.patch /tmp/
-RUN git apply /tmp/postiz-app-sentry-10.75.2.patch
 RUN npm install -g pnpm@10.6.1 && \
     echo 'onlyBuiltDependencies=*' >> .npmrc && \
     pnpm install && \
@@ -76,7 +69,7 @@ RUN npm install -g pnpm@10.6.1 && \
 RUN CHECKPOINT_DISABLE=1 ./node_modules/.bin/prisma version
 # @temporalio/core-bridge ships its native module for five platforms; Node
 # only loads this build's own. Drop the others so the image carries one copy
-# of the Rust core (see .grype.yaml for the zip crate inside it).
+# of the Rust core.
 RUN keep="$(uname -m)-unknown-linux-gnu" && \
     test -f "node_modules/@temporalio/core-bridge/releases/$keep/index.node" && \
     find node_modules/@temporalio/core-bridge/releases -mindepth 1 -maxdepth 1 \
