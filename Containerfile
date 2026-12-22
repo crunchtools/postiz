@@ -25,11 +25,13 @@ RUN git clone --depth 1 --branch v${TEMPORAL_VERSION} \
         https://github.com/temporalio/temporal.git /src/temporal
 WORKDIR /src/temporal
 # Temporal 1.29.3 pins grpc 1.72.2 (GHSA-p77j-4mvh-x3m3), pgx/v5 5.7.2
-# (GHSA-xgrm-4fwx-7qm8) and x/net 0.39.0 (GO-2026-6612), all Critical. Move
-# them to the fixed releases; drop this once a Temporal tag carries them.
-RUN go get google.golang.org/grpc@v1.79.3 \
+# (GHSA-xgrm-4fwx-7qm8), x/net 0.39.0 (GO-2026-6612) and grpc-gateway/v2
+# before 2.29.0 (GHSA-6gx8-r37x-4vw8), all Critical. Move them to the fixed
+# releases; drop this once a Temporal tag carries them.
+RUN go get google.golang.org/grpc@v1.80.0 \
         github.com/jackc/pgx/v5@v5.9.0 \
-        golang.org/x/net@v0.60.0 && \
+        golang.org/x/net@v0.60.0 \
+        github.com/grpc-ecosystem/grpc-gateway/v2@v2.29.0 && \
     go mod tidy
 RUN CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-server ./cmd/server && \
     CGO_ENABLED=0 go build -tags disable_grpc_modules -o /out/temporal-sql-tool ./cmd/tools/sql
