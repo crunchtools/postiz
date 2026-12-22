@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.13] - 2026-12-22
+
+### Security
+
+- The Temporal server and its SQL tool now build with grpc-gateway 2.29.0, clearing GHSA-6gx8-r37x-4vw8 (Critical), where a request header could bypass method-based access controls.
+
+### Changed
+
+- CI now pins the 0.35.2 sdlc-bootstrap image, which carries the Hummingbird mirror-lag fix.
+
 ## [0.8.12] - 2026-12-17
 
 ### Security
